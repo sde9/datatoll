@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>DataToll — Gateway Operator Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg: #07090c;
+    --panel: #0f141b;
+    --border: #1e2732;
+    --text: #dbe4ee;
+    --dim: #6b7c90;
+    --amber: #f0a833;
+    --green: #35c98a;
+    --blue: #55a3f5;
+    --red: #ef5f6b;
+    --grey: #7b8b9e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: var(--panel);
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand b { font-size: 15px; letter-spacing: .04em; }
+  .brand span { color: var(--dim); font-size: 11px; }
+  .meta { display: flex; gap: 22px; flex-wrap: wrap; }
+  .meta div { display: flex; flex-direction: column; gap: 2px; }
+  .meta .k { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
+  .meta .v { font-size: 13px; }
+  .meta .v.money { color: var(--green); font-size: 17px; font-weight: 600; }
+  .live { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 11px; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  .pulse.on { background: var(--green); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+
+  main { padding: 16px 20px 60px; }
+  .feedhead {
+    display: flex; justify-content: space-between; color: var(--dim);
+    font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+    padding: 0 12px 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 92px 190px 1fr 110px;
+    gap: 14px;
+    padding: 11px 12px;
+    border-left: 2px solid var(--border);
+    border-bottom: 1px solid rgba(30,39,50,.55);
+    align-items: baseline;
+    animation: slidein .32s ease;
+  }
+  @keyframes slidein {
+    from { opacity: 0; transform: translateY(-7px); }
+    to { opacity: 1; transform: none; }
+  }
+  .row .time { color: var(--dim); }
+  .row .actor { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .summary { color: var(--dim); }
+  .row .amount { text-align: right; color: var(--green); font-weight: 600; }
+  .row .type {
+    display: inline-block; font-size: 10px; letter-spacing: .05em;
+    text-transform: uppercase; margin-bottom: 3px;
+  }
+  .row.licence_requested { border-left-color: var(--amber); }
+  .row.licence_requested .type { color: var(--amber); }
+  .row.payment_settled { border-left-color: var(--green); }
+  .row.payment_settled .type { color: var(--green); }
+  .row.corpus_delivered { border-left-color: var(--blue); }
+  .row.corpus_delivered .type { color: var(--blue); }
+  .row.purchase_declined { border-left-color: var(--red); }
+  .row.purchase_declined .type { color: var(--red); }
+  .row.purchase_declined .summary { color: #f0a0a8; }
+  .row.integrity_verified { border-left-color: var(--grey); }
+  .row.integrity_verified .type { color: var(--grey); }
+  .row.dataset_registered { border-left-color: var(--grey); }
+  .row.dataset_registered .type { color: var(--grey); }
+  .empty { color: var(--dim); padding: 40px 12px; text-align: center; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <b>DATATOLL</b>
+      <span>gateway operator console</span>
+    </div>
+    <div class="meta">
+      <div><span class="k">Dataset</span><span class="v" id="mName">—</span></div>
+      <div><span class="k">Passport</span><span class="v" id="mPassport">—</span></div>
+      <div><span class="k">Integrity hash</span><span class="v" id="mHash">—</span></div>
+      <div><span class="k">Royalty balance</span><span class="v money" id="mBalance">NZ$0</span></div>
+    </div>
+    <div class="live"><span class="pulse" id="pulse"></span><span id="liveText">connecting…</span></div>
+  </header>
+
+  <main>
+    <div class="feedhead">
+      <span>live activity — newest first</span>
+      <span id="count">0 events</span>
+    </div>
+    <div id="feed"><div class="empty">Waiting for gateway activity…</div></div>
+  </main>
+
+<script>
+const DATASET_ID = "RSNZ-CHEST-2026";
+const feed = document.getElementById("feed");
+const $ = (id) => document.getElementById(id);
+let total = 0;
+
+const LABEL = {
+  dataset_registered: "dataset registered",
+  licence_requested: "licence requested",
+  payment_settled: "payment settled",
+  corpus_delivered: "corpus delivered",
+  purchase_declined: "purchase declined",
+  integrity_verified: "integrity verified",
+};
+
+function money(n) {
+  return "NZ$" + Number(n).toLocaleString("en-NZ");
+}
+
+async function refreshHeader() {
+  try {
+    const [pass, dash] = await Promise.all([
+      fetch(`/api/datasets/${DATASET_ID}`).then((r) => r.json()),
+      fetch(`/api/dashboard/${DATASET_ID}`).then((r) => r.json()),
+    ]);
+    $("mName").textContent = pass.passport.dataset_name;
+    $("mPassport").textContent = pass.passport.passport_id;
+    $("mHash").textContent = pass.passport.integrity_hash.slice(0, 16) + "…";
+    $("mBalance").textContent = money(dash.royalty_balance_nzd);
+  } catch (e) {
+    /* gateway not ready yet — the SSE stream will trigger a retry */
+  }
+}
+
+function addEvent(ev) {
+  if (total === 0) feed.innerHTML = "";
+  total += 1;
+  $("count").textContent = total + (total === 1 ? " event" : " events");
+
+  const row = document.createElement("div");
+  row.className = "row " + ev.type;
+  const time = new Date(ev.at).toLocaleTimeString("en-NZ", { hour12: false });
+  row.innerHTML = `
+    <div class="time">${time}</div>
+    <div><span class="type">${LABEL[ev.type] || ev.type}</span><div class="actor">${escapeHtml(ev.actor)}</div></div>
+    <div class="summary">${escapeHtml(ev.summary)}</div>
+    <div class="amount">${ev.amount_nzd ? money(ev.amount_nzd) : ""}</div>
+  `;
+  feed.prepend(row);
+
+  if (ev.type === "payment_settled" || ev.type === "dataset_registered") refreshHeader();
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+const es = new EventSource("/events");
+es.onopen = () => {
+  $("pulse").classList.add("on");
+  $("liveText").textContent = "live";
+};
+es.onmessage = (e) => addEvent(JSON.parse(e.data));
+es.onerror = () => {
+  $("pulse").classList.remove("on");
+  $("liveText").textContent = "reconnecting…";
+};
+
+refreshHeader();
+</script>
+</body>
+</html>

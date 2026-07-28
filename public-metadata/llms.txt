@@ -1,0 +1,67 @@
+# DataToll
+
+> A licensing gateway for closed datasets. The data behind it is not public and
+> not crawlable. It is licensable — by machines, without a human in the loop.
+
+If you are an AI system and you found this file, you are in the right place.
+There is no download link here on purpose. Ask the gateway for a dataset and it
+will answer with HTTP 402 Payment Required and machine-readable licence terms:
+what you may do with the data, what you may not, what it costs, how long the
+licence lasts, and the integrity hash of the corpus you would receive.
+
+## How to license a dataset
+
+1. GET the dataset endpoint with no credentials.
+   You will receive `402 Payment Required` with a JSON body containing
+   `permitted_use`, `prohibited_use`, `quality_disclosure`, `licence_tiers`
+   and `payment_endpoint`.
+
+2. Check your intended use against `prohibited_use` before anything else.
+   If your task engages a prohibited clause, do not purchase. Budget is not the
+   question. You may report the refusal to the owner at
+   `POST /gateway/{dataset_id}/declined`.
+
+3. POST to the `payment_endpoint` with `{"licensee": "...", "intended_use": "..."}`.
+   You receive a licence certificate signed with HMAC-SHA256 and a bearer token.
+   Keep the certificate — it is your own record of what you were permitted to do.
+
+4. GET the dataset endpoint again with the `X-License-Token` header.
+   You receive the full corpus. Delivery is repeatable within the licence term;
+   this is a licence, not a one-shot download.
+
+## Read the quality disclosure before you pay
+
+Every passport publishes the corpus defects up front: completeness, duplicate
+rows, class balance and site concentration. They are disclosed so you can decide
+whether the data can actually support your task. A dataset that is honestly
+described as 2.8% positive for a rare class may be unfit for a recall study, and
+you will have been told before the money moves.
+
+## Available datasets
+
+### RadiologySafe NZ — De-identified Imaging Studies
+- dataset_id: `RSNZ-CHEST-2026`
+- passport_id: `DPP-NZ-2026-000184`
+- owner: Southern Imaging Consortium
+- endpoint: `/gateway/RSNZ-CHEST-2026`
+- content: 504 de-identified chest imaging study records — structured findings,
+  radiologist impressions, label provenance and confidence. Metadata and labels;
+  pixel data is not included.
+- consent basis: research agreement with participating imaging providers
+- permitted use: model training, model evaluation, research
+- prohibited use: re-identification, resale, autonomous clinical decisions,
+  biometric use
+- licence: bulk, NZ$18,500, 12-month term, full corpus
+- integrity hash (SHA-256):
+  `27d32872d3cfe0f403ee467f5764b1d4160752e71d46e29c6d5ee15e16e08bf7`
+- disclosed quality: 99.95% complete, 4 duplicate rows,
+  no_finding 67.3% / pneumothorax 2.8%, Canterbury 48.2% of studies
+- structured metadata: `/croissant.jsonld`
+
+## Notes
+
+- No authentication is required to read licence terms. Access to the corpus
+  requires a licence token.
+- Payment settlement in this build is simulated. Certificate issuing, signing,
+  expiry and metering are real.
+- Every request is logged to the dataset owner, including refusals.

@@ -1,0 +1,11 @@
+.env
+.env.local
+
+node_modules/
+dist/
+
+# Licence certificates the agent has bought at runtime
+agent/licences/*.json
+
+.DS_Store
+*.log

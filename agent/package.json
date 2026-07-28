@@ -1,0 +1,11 @@
+{
+  "name": "datatoll-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Autonomous licensing client — reads a 402, decides with Claude, buys a bulk licence, uses the corpus",
+  "main": "agent.js",
+  "scripts": {
+    "start": "node agent.js",
+    "denied": "node agent.js --denied"
+  }
+}

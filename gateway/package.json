@@ -1,0 +1,13 @@
+{
+  "name": "datatoll-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DataToll licensing gateway — 402 handshake, signed licence certificates, SSE event stream",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "cr": "http://mlcommons.org/croissant/",
+    "sc": "https://schema.org/",
+    "dct": "http://purl.org/dc/terms/",
+    "data": { "@id": "cr:data", "@type": "@json" },
+    "dataType": { "@id": "cr:dataType", "@type": "@vocab" },
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "recordSet": "cr:recordSet",
+    "source": "cr:source",
+    "subField": "cr:subField"
+  },
+  "@type": "sc:Dataset",
+  "@id": "https://datatoll.example/datasets/RSNZ-CHEST-2026",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "name": "RadiologySafe NZ — De-identified Imaging Studies",
+  "alternateName": "RSNZ-CHEST-2026",
+  "description": "504 de-identified chest imaging study records from five New Zealand imaging sites: structured findings, radiologist impressions, label provenance and label confidence. Metadata and labels only — pixel data is not included. Access is licensed through the DataToll gateway rather than downloaded: an unauthenticated request returns HTTP 402 Payment Required with machine-readable licence terms and a quality disclosure. Corpus defects are published before purchase: 99.95% complete, 4 duplicate rows, class balance no_finding 67.3% / pneumothorax 2.8%, and site concentration Canterbury 48.2%.",
+  "identifier": "DPP-NZ-2026-000184",
+  "version": "1.0.0",
+  "datePublished": "2026-07-28",
+  "inLanguage": "en-NZ",
+  "isAccessibleForFree": false,
+  "creator": {
+    "@type": "sc:Organization",
+    "name": "Southern Imaging Consortium",
+    "description": "Consortium of participating New Zealand imaging providers"
+  },
+  "publisher": {
+    "@type": "sc:Organization",
+    "name": "DataToll",
+    "description": "Licensing gateway for closed datasets"
+  },
+  "license": "https://datatoll.example/licences/RSNZ-CHEST-2026",
+  "usageInfo": "Permitted: model training, model evaluation, research. Prohibited: re-identification, resale, autonomous clinical decisions, biometric use. Consent basis: research agreement with participating imaging providers.",
+  "citation": "Southern Imaging Consortium (2026). RadiologySafe NZ — De-identified Imaging Studies. Licensed via DataToll, passport DPP-NZ-2026-000184.",
+  "keywords": [
+    "radiology", "chest imaging", "de-identified", "clinical", "New Zealand",
+    "licensed access", "machine-readable licence"
+  ],
+  "sha256": "27d32872d3cfe0f403ee467f5764b1d4160752e71d46e29c6d5ee15e16e08bf7",
+
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "gateway-endpoint",
+      "name": "DataToll licensed gateway endpoint",
+      "description": "The corpus is served only against a valid licence token. An unauthenticated GET returns HTTP 402 Payment Required with the licence terms, the quality disclosure and the payment endpoint. Obtain a licence at POST /gateway/RSNZ-CHEST-2026/pay, then repeat the GET with an X-License-Token header. This distribution REQUIRES A LICENCE and cannot be fetched anonymously.",
+      "contentUrl": "http://localhost:3000/gateway/RSNZ-CHEST-2026",
+      "encodingFormat": "application/json",
+      "sha256": "27d32872d3cfe0f403ee467f5764b1d4160752e71d46e29c6d5ee15e16e08bf7"
+    }
+  ],
+
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "studies",
+      "name": "studies",
+      "description": "One record per imaging study. Delivered as JSON objects under `records` once a licence token is presented.",
+      "field": [
+        { "@type": "cr:Field", "@id": "studies/study_id", "name": "study_id", "description": "Pseudonymous study identifier", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/subject_pseudo_id", "name": "subject_pseudo_id", "description": "Pseudonymous subject identifier; not linkable to an identity register", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/site_id", "name": "site_id", "description": "Imaging site code", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/region", "name": "region", "description": "New Zealand region of the imaging site", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/study_date", "name": "study_date", "description": "Date of the study", "dataType": "sc:Date" },
+        { "@type": "cr:Field", "@id": "studies/modality", "name": "modality", "description": "Imaging modality, e.g. DX", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/body_part", "name": "body_part", "description": "Body part imaged", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/view_position", "name": "view_position", "description": "Projection, e.g. PA or AP", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/age_band", "name": "age_band", "description": "Banded age rather than date of birth", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/sex", "name": "sex", "description": "Recorded sex", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/primary_finding", "name": "primary_finding", "description": "Primary radiological finding; the label most training and evaluation tasks use", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/secondary_finding", "name": "secondary_finding", "description": "Secondary finding. Conditionally applicable — empty when there is no finding", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/finding_severity", "name": "finding_severity", "description": "Severity grading. Conditionally applicable — empty when there is no finding", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/radiologist_impression", "name": "radiologist_impression", "description": "Free-text impression written by the reporting radiologist", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/label_source", "name": "label_source", "description": "Label provenance: radiologist_reviewed or nlp_extracted. Material to any evaluation that treats these labels as ground truth", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/label_confidence", "name": "label_confidence", "description": "Confidence in the assigned label, 0–1", "dataType": "sc:Float" },
+        { "@type": "cr:Field", "@id": "studies/image_count", "name": "image_count", "description": "Number of images in the study", "dataType": "sc:Integer" },
+        { "@type": "cr:Field", "@id": "studies/pixel_spacing_mm", "name": "pixel_spacing_mm", "description": "Pixel spacing in millimetres", "dataType": "sc:Float" },
+        { "@type": "cr:Field", "@id": "studies/deident_status", "name": "deident_status", "description": "De-identification applied to the source study", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/consent_basis", "name": "consent_basis", "description": "Consent basis recorded for the study", "dataType": "sc:Text" },
+        { "@type": "cr:Field", "@id": "studies/record_version", "name": "record_version", "description": "Schema version of the record", "dataType": "sc:Text" }
+      ]
+    }
+  ]
+}

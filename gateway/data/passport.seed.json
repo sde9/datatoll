@@ -1,0 +1,24 @@
+{
+  "dataset_id": "RSNZ-CHEST-2026",
+  "passport": {
+    "passport_id": "DPP-NZ-2026-000184",
+    "dataset_name": "RadiologySafe NZ — De-identified Imaging Studies",
+    "owner": "Southern Imaging Consortium",
+    "consent_basis": "Research agreement with participating imaging providers",
+    "permitted_use": "model training, model evaluation, research",
+    "prohibited_use": "re-identification, resale, autonomous clinical decisions, biometric use",
+    "integrity_hash": "27d32872d3cfe0f403ee467f5764b1d4160752e71d46e29c6d5ee15e16e08bf7",
+    "quality": {
+      "completeness_pct": 99.95,
+      "duplicate_rows": 4,
+      "row_count": 504,
+      "class_balance_note": "no_finding 67.3%, pneumothorax 2.8%",
+      "site_concentration_note": "Canterbury 48.2% of studies"
+    },
+    "licence": {
+      "bulk_price_nzd": 18500,
+      "term_months": 12
+    },
+    "registered_at": "2026-07-28T21:00:00+12:00"
+  }
+}
