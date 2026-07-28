@@ -120,11 +120,21 @@ export default function Checks({ form, file, csvText, onIssued, onBack }) {
         registered_at: new Date().toISOString(),
       };
 
-      const res = await fetch("/api/datasets", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ dataset_id, passport, corpus_csv: csvText }),
-      });
+      let res;
+      try {
+        res = await fetch("/api/datasets", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ dataset_id, passport, corpus_csv: csvText }),
+        });
+      } catch {
+        // The browser reports an unreachable server as a bare "Failed to fetch",
+        // which tells the person in front of the screen nothing useful.
+        throw new Error(
+          "Could not reach the gateway. Start it with `node gateway/server.js` " +
+          "(port 3000) and try again — nothing was lost, the profile above is still here."
+        );
+      }
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || `Gateway returned HTTP ${res.status}`);
