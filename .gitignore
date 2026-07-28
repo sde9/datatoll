@@ -3,6 +3,7 @@
 
 node_modules/
 dist/
+seller/dist/
 
 # Licence certificates the agent has bought at runtime
 agent/licences/*.json

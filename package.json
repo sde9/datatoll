@@ -1,0 +1,15 @@
+{
+  "name": "datatoll",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A licensing gateway for closed datasets — AI systems licence data through a paid 402 handshake instead of a download link",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm --prefix gateway install --omit=dev && npm --prefix seller install && npm --prefix seller run build",
+    "start": "node gateway/server.js",
+    "dev:gateway": "node gateway/server.js",
+    "dev:seller": "npm --prefix seller run dev"
+  }
+}

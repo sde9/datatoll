@@ -127,6 +127,29 @@ demoable without touching the seller app.
 
 ---
 
+## Deploying
+
+The gateway holds state in memory, streams Server-Sent Events, and spawns a
+child process to run the agent. **It cannot run on serverless functions**
+(Vercel, Netlify, Lambda) — those are stateless, time-limited, and cannot hold
+an open SSE connection. Use a host that runs a long-lived process: Render,
+Railway, Fly.io, or any VM or container.
+
+One service serves everything. When `seller/dist` exists the gateway serves the
+built console at `/`, so there is no CORS and no proxy in production.
+
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Start command | `npm start` |
+| Environment | `ANTHROPIC_API_KEY`, and `DATATOLL_SIGNING_SECRET` for a non-demo signing key |
+| Port | Taken from `PORT`, defaults to 3000 |
+
+After deploying, point the metadata at the real origin: `contentUrl` in
+[`public-metadata/croissant.jsonld`](public-metadata/croissant.jsonld) and the
+endpoint URLs in [`public-metadata/llms.txt`](public-metadata/llms.txt) still say
+`localhost:3000`.
+
 ## Discoverability
 
 An AI system has to be able to find a locked dataset without being given access

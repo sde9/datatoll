@@ -430,6 +430,24 @@ app.get("/agent", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "agent.html"));
 });
 
+// ---------------------------------------------------------------
+// In production the gateway also serves the built seller app, so the whole
+// thing is one origin and one deployment — no CORS, no proxy, and the SSE
+// streams the dashboard subscribes to are same-origin.
+//
+// Registered last so it can never shadow /gateway, /api, /events or the two
+// console pages above. In development the Vite dev server handles this instead.
+// ---------------------------------------------------------------
+const SELLER_DIST = path.join(__dirname, "..", "seller", "dist");
+if (fs.existsSync(SELLER_DIST)) {
+  app.use(express.static(SELLER_DIST));
+  app.get(/^\/(?!api|gateway|events|agent-events|console|agent\b).*/, (req, res, next) => {
+    if (req.method !== "GET") return next();
+    res.sendFile(path.join(SELLER_DIST, "index.html"));
+  });
+  console.log("Serving the built seller app from seller/dist");
+}
+
 const PORT = process.env.PORT || 3000;
 seed();
 app.listen(PORT, () => {
